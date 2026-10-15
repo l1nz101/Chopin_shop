@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administration — Ma Bijouterie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <!-- Widget d'upload Cloudinary : chargé uniquement sur cette page -->
+  <script src="https://upload-widget.cloudinary.com/latest/global/all.js" defer></script>
+</head>
+<body class="admin">
+
+  <!-- ================= Connexion ================= -->
+  <main id="login-view" class="login-wrap" hidden>
+    <form id="login-form" class="login-card">
+      <p class="logo">Ma Bijouterie</p>
+      <h1>Administration</h1>
+      <p id="login-error" class="alert alert-error" role="alert" hidden></p>
+      <div class="field">
+        <label for="login-email">E-mail</label>
+        <input id="login-email" class="input" type="email" required autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="login-password">Mot de passe</label>
+        <input id="login-password" class="input" type="password" required autocomplete="current-password">
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Se connecter</button>
+      <a class="btn-link back-link" href="/">← Retour à la boutique</a>
+    </form>
+  </main>
+
+  <!-- ================= Tableau de bord ================= -->
+  <div id="admin-view" hidden>
+    <header class="site-header">
+      <div class="container">
+        <span class="logo">Ma Bijouterie <small class="admin-tag">admin</small></span>
+        <nav class="nav">
+          <a href="/" target="_blank" rel="noopener">Voir la boutique</a>
+          <button id="logout" class="btn btn-ghost btn-sm" type="button">Déconnexion</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container admin-main">
+      <!-- Onglets -->
+      <div class="tabs" role="tablist" aria-label="Sections">
+        <button class="tab" role="tab" type="button" id="tab-products" aria-controls="panel-products" aria-selected="true">Produits</button>
+        <button class="tab" role="tab" type="button" id="tab-stock" aria-controls="panel-stock" aria-selected="false">Stock <span id="low-count" class="tab-count" hidden></span></button>
+        <button class="tab" role="tab" type="button" id="tab-orders" aria-controls="panel-orders" aria-selected="false">Commandes <span id="pending-count" class="tab-count" hidden></span></button>
+      </div>
+
+      <!-- Produits -->
+      <section id="panel-products" class="panel" role="tabpanel" aria-labelledby="tab-products">
+        <div class="panel-head">
+          <h2>Produits</h2>
+          <button id="new-product" class="btn btn-primary" type="button">+ Ajouter un produit</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>Photo</th><th>Nom</th><th>Catégorie</th><th>Matériau</th><th class="num">Prix</th><th class="num">Stock</th><th class="actions-col">Actions</th></tr>
+            </thead>
+            <tbody id="products-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Stock -->
+      <section id="panel-stock" class="panel" role="tabpanel" aria-labelledby="tab-stock" hidden>
+        <div class="panel-head">
+          <h2>Stock</h2>
+          <label class="check"><input id="low-only" type="checkbox"><span>Stock bas uniquement (moins de <span data-low></span>)</span></label>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Produit</th><th>Catégorie</th><th class="num">Stock actuel</th><th>Modifier</th></tr></thead>
+            <tbody id="stock-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Commandes -->
+      <section id="panel-orders" class="panel" role="tabpanel" aria-labelledby="tab-orders" hidden>
+        <div class="panel-head">
+          <h2>Commandes</h2>
+          <button id="refresh-orders" class="btn btn-ghost btn-sm" type="button">Actualiser</button>
+        </div>
+        <div id="status-filter" class="chips status-filter"></div>
+        <div id="orders-list" class="orders-list"></div>
+        <nav id="orders-pagination" class="pagination"></nav>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= Formulaire produit (ajout / modification) ================= -->
+  <!-- Fenêtre en <div> (et non <dialog> modal) pour que le widget Cloudinary reste cliquable par-dessus -->
+  <div id="product-dialog" class="modal" role="dialog" aria-modal="true" aria-labelledby="product-dialog-title" hidden>
+   <div class="admin-dialog">
+    <form id="product-form" novalidate>
+      <div class="dialog-head">
+        <h2 id="product-dialog-title">Nouveau produit</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Fermer">×</button>
+      </div>
+      <p id="product-error" class="alert alert-error" role="alert" hidden></p>
+
+      <div class="form-grid">
+        <div class="field full">
+          <label for="p-name">Nom *</label>
+          <input id="p-name" class="input" required maxlength="120">
+        </div>
+        <div class="field">
+          <label for="p-category">Catégorie *</label>
+          <select id="p-category" class="input" required></select>
+        </div>
+        <div class="field">
+          <label for="p-material">Matériau</label>
+          <input id="p-material" class="input" maxlength="60" list="materials-list" placeholder="Argent 925, plaqué or…">
+          <datalist id="materials-list"></datalist>
+        </div>
+        <div class="field">
+          <label for="p-price">Prix (<span data-currency></span>) *</label>
+          <input id="p-price" class="input" type="number" min="0" step="any" required inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="p-stock">Stock *</label>
+          <input id="p-stock" class="input" type="number" min="0" step="1" required inputmode="numeric">
+        </div>
+        <div class="field full">
+          <label for="p-description">Description</label>
+          <textarea id="p-description" class="input" maxlength="2000" rows="4"></textarea>
+        </div>
+        <div class="field full">
+          <span class="label">Photos <span class="hint">(la première est la photo principale · jpg, png, webp · 5 Mo max)</span></span>
+          <ul id="p-images" class="image-list"></ul>
+          <button id="add-images" class="btn btn-ghost" type="button">+ Ajouter des photos</button>
+        </div>
+      </div>
+
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-ghost" data-close>Annuler</button>
+        <button id="product-save" type="submit" class="btn btn-primary">Enregistrer</button>
+      </div>
+    </form>
+   </div>
+  </div>
+
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

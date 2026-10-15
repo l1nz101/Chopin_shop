@@ -1,0 +1,12 @@
+# Copie ce fichier en .dev.vars (jamais commité) pour le développement local.
+# En production, chaque valeur se définit avec : npx wrangler secret put NOM
+
+# E-mail de connexion de l'admin
+ADMIN_EMAIL=admin@exemple.com
+
+# Hash du mot de passe admin, généré avec : npm run hash -- "ton-mot-de-passe"
+ADMIN_PASSWORD_HASH=pbkdf2$100000$COLLE_ICI_LE_SEL$COLLE_ICI_LE_HASH
+
+# Longue chaîne aléatoire qui signe les cookies de session.
+# Génère-la avec : node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+SESSION_SECRET=remplace-moi-par-une-longue-chaine-aleatoire

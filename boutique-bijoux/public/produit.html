@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bijou — Ma Bijouterie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="/">Ma Bijouterie</a>
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="/">Boutique</a>
+        <a href="/panier" class="cart-link">Panier <span class="cart-count" hidden>0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+      <a href="/">Boutique</a> / <span id="crumb-name">…</span>
+    </nav>
+
+    <!-- Rempli par js/produit.js -->
+    <div id="product" class="product-page">
+      <div class="skeleton" style="aspect-ratio: 1 / 1"></div>
+      <div>
+        <div class="skeleton" style="height: 40px; margin-bottom: 16px"></div>
+        <div class="skeleton" style="height: 120px"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Visionneuse plein écran des photos -->
+  <dialog id="lightbox" class="lightbox" aria-label="Photo agrandie">
+    <div class="lightbox-inner">
+      <img id="lightbox-img" src="" alt="">
+      <button class="lb-btn lb-close" type="button" data-lb="close" aria-label="Fermer">×</button>
+      <button class="lb-btn lb-prev" type="button" data-lb="prev" aria-label="Photo précédente">‹</button>
+      <button class="lb-btn lb-next" type="button" data-lb="next" aria-label="Photo suivante">›</button>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container">© <span data-year></span> Ma Bijouterie · Paiement à la livraison</div>
+  </footer>
+
+  <script type="module" src="/js/produit.js"></script>
+</body>
+</html>

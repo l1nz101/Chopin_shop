@@ -1,0 +1,31 @@
+// Configuration du Worker de la boutique.
+// Après `npx wrangler d1 create boutique-db`, remplace database_id par l'ID affiché.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "boutique-bijoux",
+  "main": "src/index.js",
+  "compatibility_date": "2026-09-01",
+
+  // Les fichiers de public/ (HTML, CSS, JS) sont servis directement.
+  // Les routes /api/* n'existent pas en fichier : elles arrivent au Worker.
+  "assets": {
+    "directory": "./public"
+  },
+
+  // Liaison D1 : la base est accessible dans le code via env.DB
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "boutique-db",
+      "database_id": "REMPLACE_PAR_TON_DATABASE_ID"
+    }
+  ],
+
+  // Valeurs non secrètes (les secrets sont dans .dev.vars en local
+  // et définis avec `npx wrangler secret put` en production)
+  "vars": {
+    "SHOP_NAME": "Ma Bijouterie"
+  },
+
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commande — Ma Bijouterie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="/">Ma Bijouterie</a>
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="/">Boutique</a>
+        <a href="/panier" class="cart-link">Panier <span class="cart-count" hidden>0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Finaliser ma commande</h1>
+
+    <div class="checkout-layout">
+      <form id="order-form" class="form-card" novalidate>
+        <p id="form-error" class="alert alert-error" role="alert" hidden></p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="last_name">Nom *</label>
+            <input id="last_name" name="last_name" class="input" required maxlength="60" autocomplete="family-name">
+          </div>
+          <div class="field">
+            <label for="first_name">Prénom *</label>
+            <input id="first_name" name="first_name" class="input" required maxlength="60" autocomplete="given-name">
+          </div>
+          <div class="field">
+            <label for="phone">Téléphone *</label>
+            <input id="phone" name="phone" class="input" type="tel" required maxlength="30" autocomplete="tel" inputmode="tel" placeholder="05 xx xx xx xx">
+          </div>
+          <div class="field">
+            <label for="wilaya">Wilaya / ville *</label>
+            <input id="wilaya" name="wilaya" class="input" required maxlength="60" autocomplete="address-level1">
+          </div>
+          <div class="field full">
+            <label for="address">Adresse de livraison *</label>
+            <input id="address" name="address" class="input" required minlength="5" maxlength="200" autocomplete="street-address">
+          </div>
+          <div class="field full">
+            <label for="email">E-mail <span class="hint">(facultatif)</span></label>
+            <input id="email" name="email" class="input" type="email" maxlength="120" autocomplete="email">
+          </div>
+          <div class="field full">
+            <label for="note">Note pour la commande <span class="hint">(facultatif)</span></label>
+            <textarea id="note" name="note" class="input" maxlength="500" placeholder="Créneau de livraison, précision sur l'adresse…"></textarea>
+          </div>
+        </div>
+
+        <div class="payment-note">
+          <span aria-hidden="true">💵</span>
+          <span><strong>Paiement à la livraison.</strong> Vous réglez en espèces à la réception de votre commande.</span>
+        </div>
+
+        <button id="submit" class="btn btn-primary btn-block" type="submit">Confirmer la commande</button>
+      </form>
+
+      <!-- Récapitulatif rempli par js/commande.js -->
+      <aside id="summary" class="summary" aria-label="Récapitulatif">
+        <div class="skeleton" style="height: 160px"></div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">© <span data-year></span> Ma Bijouterie · Paiement à la livraison</div>
+  </footer>
+
+  <script type="module" src="/js/commande.js"></script>
+</body>
+</html>

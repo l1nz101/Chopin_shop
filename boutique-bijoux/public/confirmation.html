@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commande confirmée — Ma Bijouterie</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="/">Ma Bijouterie</a>
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="/">Boutique</a>
+        <a href="/panier" class="cart-link">Panier <span class="cart-count" hidden>0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="confirm-box">
+      <div class="confirm-icon" aria-hidden="true">✓</div>
+      <h1 id="confirm-title">Merci pour votre commande !</h1>
+      <p>Votre numéro de commande :</p>
+      <div id="order-number" class="order-number">—</div>
+      <div id="order-recap"></div>
+      <p class="results-info">La boutique vous contactera pour confirmer la livraison. Le paiement se fait à la réception.</p>
+      <a class="btn btn-primary" href="/" style="margin-top: 16px">Retour à la boutique</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">© <span data-year></span> Ma Bijouterie · Paiement à la livraison</div>
+  </footer>
+
+  <script type="module" src="/js/confirmation.js"></script>
+</body>
+</html>

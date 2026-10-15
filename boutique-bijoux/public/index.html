@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ma Bijouterie — Bijoux délicats</title>
+  <meta name="description" content="Bagues, colliers, bracelets et boucles d'oreilles. Paiement à la livraison.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- En-tête (identique sur toutes les pages client) -->
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="/">Ma Bijouterie</a>
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="/" aria-current="page">Boutique</a>
+        <a href="/panier" class="cart-link">Panier <span class="cart-count" hidden>0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="eyebrow">Collection</span>
+      <h1>Des bijoux délicats, pour tous les jours</h1>
+      <p>Pièces choisies avec soin. Paiement à la réception de votre commande.</p>
+    </section>
+
+    <section class="shop" aria-label="Catalogue">
+      <!-- Barre d'outils : recherche, tri, bouton filtres (mobile) -->
+      <div class="toolbar">
+        <label class="search">
+          <span class="sr-only">Rechercher un bijou</span>
+          <input id="search" class="input" type="search" placeholder="Rechercher un bijou…" maxlength="60" autocomplete="off">
+        </label>
+        <label>
+          <span class="sr-only">Trier</span>
+          <select id="sort" class="input">
+            <option value="new">Nouveautés</option>
+            <option value="price_asc">Prix croissant</option>
+            <option value="price_desc">Prix décroissant</option>
+          </select>
+        </label>
+        <button id="filters-toggle" class="btn btn-ghost filters-toggle" type="button" aria-expanded="false" aria-controls="filters">Filtres</button>
+      </div>
+
+      <!-- Filtres -->
+      <aside id="filters" class="filters" hidden>
+        <h3>Filtrer</h3>
+        <fieldset class="filter-group">
+          <legend>Catégorie</legend>
+          <div id="filter-category" class="chips"></div>
+        </fieldset>
+        <fieldset class="filter-group">
+          <legend>Matériau</legend>
+          <div id="filter-material" class="chips"></div>
+        </fieldset>
+        <fieldset class="filter-group">
+          <legend>Prix (<span data-currency></span>)</legend>
+          <div class="price-range">
+            <label><span class="sr-only">Prix minimum</span><input id="price-min" class="input" type="number" min="0" inputmode="decimal" placeholder="Min"></label>
+            <label><span class="sr-only">Prix maximum</span><input id="price-max" class="input" type="number" min="0" inputmode="decimal" placeholder="Max"></label>
+          </div>
+        </fieldset>
+        <button id="filters-reset" class="btn-link" type="button">Réinitialiser les filtres</button>
+      </aside>
+
+      <!-- Résultats -->
+      <div class="results">
+        <p id="results-info" class="results-info" aria-live="polite"></p>
+        <div id="product-grid" class="product-grid"></div>
+        <nav id="pagination" class="pagination" aria-label="Pagination"></nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">© <span data-year></span> Ma Bijouterie · Paiement à la livraison</div>
+  </footer>
+
+  <script type="module" src="/js/catalogue.js"></script>
+</body>
+</html>
