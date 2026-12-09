@@ -19,7 +19,7 @@ const SORTS = {
 
 // ===================== PUBLIC =====================
 
-/** GET /api/meta → catégories et matériaux disponibles (pour les filtres). */
+/** GET /api/meta : catégories + matières disponibles (pour les filtres). */
 export async function getMeta(env) {
   const { results } = await env.DB.prepare(
     "SELECT DISTINCT material FROM products WHERE active = 1 AND material <> '' ORDER BY material"

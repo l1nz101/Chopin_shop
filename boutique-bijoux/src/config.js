@@ -7,6 +7,9 @@ export const CATEGORIES = [
   { slug: "colliers", label: "Colliers" },
   { slug: "bracelets", label: "Bracelets" },
   { slug: "boucles-oreilles", label: "Boucles d'oreilles" },
+  { slug: "felt-keychains", label: "Felt keychains" },
+  { slug: "collier-simple", label: "Collier simple" },
+  { slug: "keychain", label: "Keychain" },
 ];
 
 // Statuts possibles d'une commande.

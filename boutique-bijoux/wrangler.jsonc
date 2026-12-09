@@ -2,7 +2,7 @@
 // Après `npx wrangler d1 create boutique-db`, remplace database_id par l'ID affiché.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "boutique-bijoux",
+  "name": "chopinshop",
   "main": "src/index.js",
   "compatibility_date": "2026-09-01",
 
@@ -24,7 +24,7 @@
   // Valeurs non secrètes (les secrets sont dans .dev.vars en local
   // et définis avec `npx wrangler secret put` en production)
   "vars": {
-    "SHOP_NAME": "Ma Bijouterie"
+    "SHOP_NAME": "Chopin Shop"
   },
 
   "observability": { "enabled": true }

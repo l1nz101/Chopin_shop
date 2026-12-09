@@ -37,10 +37,6 @@ function renderChips() {
     chip("category", "", "Toutes"),
     meta.categories.map((c) => chip("category", c.slug, c.label)),
   ]);
-  render($("#filter-material"), [
-    chip("material", "", "Tous"),
-    meta.materials.map((m) => chip("material", m, m)),
-  ]);
 }
 function chip(key, value, label) {
   return html`<button type="button" class="chip" data-key="${key}" data-value="${value}" aria-pressed="${String(state[key] === value)}">${label}</button>`;
