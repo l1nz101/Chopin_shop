@@ -7,9 +7,11 @@
 import { json, error, toInt } from "./utils.js";
 import { isAdmin, login, logout } from "./auth.js";
 import {
-  getMeta, listProducts, getProduct, getCartProducts,
+  getMeta, getHome, listProducts, getProduct, getCartProducts,
   adminListProducts, adminGetProduct, createProduct, updateProduct, updateStock, deleteProduct,
 } from "./products.js";
+import { getDelivery } from "./delivery.js";
+import { subscribe } from "./newsletter.js";
 import { createOrder, adminListOrders, updateOrderStatus } from "./orders.js";
 
 export default {
@@ -45,6 +47,9 @@ async function route(request, env, path, method) {
   // ---------- Routes publiques ----------
   if (seg[0] !== "admin") {
     if (method === "GET" && path === "/api/meta") return getMeta(env);
+    if (method === "GET" && path === "/api/home") return getHome(env);
+    if (method === "GET" && path === "/api/delivery") return getDelivery();
+    if (method === "POST" && path === "/api/newsletter") return subscribe(request, env);
     if (method === "GET" && path === "/api/products") return listProducts(request, env);
     if (method === "GET" && seg[0] === "products" && seg.length === 2) {
       const id = toInt(seg[1], 1);
@@ -93,9 +98,9 @@ async function route(request, env, path, method) {
 }
 
 function notFoundPage() {
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>Page introuvable</title>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found — Chopin Shop</title>
 <link rel="stylesheet" href="/css/style.css"></head>
-<body><main class="container empty-state"><h1>Page introuvable</h1>
-<p>Cette page n'existe pas ou a été déplacée.</p><a class="btn btn-primary" href="/">Retour à la boutique</a></main></body></html>`;
+<body><main class="container empty-state"><h1>Page not found</h1>
+<p>This page doesn't exist or has moved.</p><a class="btn btn-primary" href="/">Back to the shop</a></main></body></html>`;
 }

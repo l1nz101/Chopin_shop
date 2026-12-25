@@ -275,7 +275,8 @@ function renderOrders() {
         <div>
           <h3>Livraison</h3>
           <p>${o.address}</p>
-          <p>${o.wilaya}</p>
+          <p>${[o.baladiya, o.wilaya].filter(Boolean).join(", ")}</p>
+          <p><strong>${o.delivery_method === "office" ? "Retrait au bureau" : "À domicile"}</strong> · ${formatPrice(o.delivery_fee)}</p>
           ${o.note ? html`<p class="results-info">Note : ${o.note}</p>` : ""}
         </div>
         <div>

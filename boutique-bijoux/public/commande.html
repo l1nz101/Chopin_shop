@@ -1,82 +1,116 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Commande — Chopin Shop</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+  <title>Checkout — Chopin Shop</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#C2D896">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+  <!-- En-tête (identique sur toutes les pages client) -->
+  <p class="announce"><span>Handmade in small batches</span><span>Cash on delivery</span></p>
   <header class="site-header">
     <div class="container">
       <a class="logo" href="/">Chopin Shop</a>
-      <nav class="nav" aria-label="Navigation principale">
-        <a href="/">Boutique</a>
-        <a href="/panier" class="cart-link">Panier <span class="cart-count" hidden>0</span></a>
+      <nav id="main-nav" class="nav" aria-label="Main">
+          <a href="/shop">Shop all</a>
+          <a href="/shop?category=boucles-oreilles">Earrings</a>
+          <a href="/shop?category=colliers">Necklaces</a>
+          <a href="/shop?category=bagues">Rings</a>
+          <a href="/shop?category=bracelets">Bracelets</a>
       </nav>
+      <a href="/panier" class="cart-link">Cart <span class="cart-count">(0)</span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Menu"><span></span><span></span><span></span></button>
     </div>
   </header>
 
-  <main class="container">
-    <h1 class="page-title">Finaliser ma commande</h1>
+  <main>
+    <div class="container">
+      <h1 class="page-title with-sparkle">Checkout</h1>
+      <div class="checkout-layout">
+        <form id="order-form" class="order-form" novalidate>
+          <p id="form-error" class="alert alert-error" role="alert" hidden></p>
 
-    <div class="checkout-layout">
-      <form id="order-form" class="form-card" novalidate>
-        <p id="form-error" class="alert alert-error" role="alert" hidden></p>
+          <fieldset>
+            <legend>1. Contact</legend>
+            <div class="form-grid">
+              <div class="field"><label for="first_name">First name *</label><input id="first_name" name="first_name" class="input" required maxlength="60" autocomplete="given-name"></div>
+              <div class="field"><label for="last_name">Last name *</label><input id="last_name" name="last_name" class="input" required maxlength="60" autocomplete="family-name"></div>
+              <div class="field full"><label for="phone">Phone *</label><input id="phone" name="phone" class="input" type="tel" required maxlength="30" autocomplete="tel" inputmode="tel" placeholder="05 xx xx xx xx"></div>
+            </div>
+          </fieldset>
 
-        <div class="form-grid">
-          <div class="field">
-            <label for="last_name">Nom *</label>
-            <input id="last_name" name="last_name" class="input" required maxlength="60" autocomplete="family-name">
-          </div>
-          <div class="field">
-            <label for="first_name">Prénom *</label>
-            <input id="first_name" name="first_name" class="input" required maxlength="60" autocomplete="given-name">
-          </div>
-          <div class="field">
-            <label for="phone">Téléphone *</label>
-            <input id="phone" name="phone" class="input" type="tel" required maxlength="30" autocomplete="tel" inputmode="tel" placeholder="05 xx xx xx xx">
-          </div>
-          <div class="field">
-            <label for="wilaya">Wilaya / ville *</label>
-            <input id="wilaya" name="wilaya" class="input" required maxlength="60" autocomplete="address-level1">
-          </div>
-          <div class="field full">
-            <label for="address">Adresse de livraison *</label>
-            <input id="address" name="address" class="input" required minlength="5" maxlength="200" autocomplete="street-address">
-          </div>
-          <div class="field full">
-            <label for="email">E-mail <span class="hint">(facultatif)</span></label>
-            <input id="email" name="email" class="input" type="email" maxlength="120" autocomplete="email">
-          </div>
-          <div class="field full">
-            <label for="note">Note pour la commande <span class="hint">(facultatif)</span></label>
-            <textarea id="note" name="note" class="input" maxlength="500" placeholder="Créneau de livraison, précision sur l'adresse…"></textarea>
-          </div>
-        </div>
+          <fieldset>
+            <legend>2. Delivery address</legend>
+            <div class="form-grid pickers">
+              <!-- Listes avec recherche, remplies par js/commande.js -->
+              <div class="field" id="wilaya-picker"></div>
+              <div class="field" id="baladiya-picker"></div>
+              <div class="field full" id="address-field"><label for="address">Address <span id="address-hint">*</span></label><input id="address" name="address" class="input" maxlength="200" autocomplete="street-address"></div>
+            </div>
+          </fieldset>
 
-        <div class="payment-note">
-          <span aria-hidden="true">💵</span>
-          <span><strong>Paiement à la livraison.</strong> Vous réglez en espèces à la réception de votre commande.</span>
-        </div>
+          <fieldset>
+            <legend>3. Delivery method</legend>
+            <div class="options">
+              <label class="option"><input type="radio" name="delivery_method" value="home" checked><span>Home delivery</span><strong data-fee="home">—</strong></label>
+              <label class="option"><input type="radio" name="delivery_method" value="office"><span>Office pickup</span><strong data-fee="office">—</strong></label>
+            </div>
+            <p id="fee-note" class="hint">Choose your wilaya to see delivery fees.</p>
+          </fieldset>
 
-        <button id="submit" class="btn btn-primary btn-block" type="submit">Confirmer la commande</button>
-      </form>
+          <fieldset>
+            <legend>4. Payment</legend>
+            <p class="payment-note"><strong>Cash on delivery.</strong> You pay when you receive your order.</p>
+            <div class="field"><label for="note">Note <span class="hint">(optional)</span></label><textarea id="note" name="note" class="input" maxlength="500" rows="2"></textarea></div>
+          </fieldset>
+        </form>
 
-      <!-- Récapitulatif rempli par js/commande.js -->
-      <aside id="summary" class="summary" aria-label="Récapitulatif">
-        <div class="skeleton" style="height: 160px"></div>
-      </aside>
+        <aside class="checkout-side">
+          <!-- Récapitulatif rempli par js/commande.js -->
+          <div id="summary" class="summary"><div class="skeleton" style="height: 160px"></div></div>
+          <button id="submit" form="order-form" class="btn btn-primary btn-lg btn-block" type="submit">Place order</button>
+        </aside>
+      </div>
     </div>
+    <div class="beads" aria-hidden="true"></div>
   </main>
 
   <footer class="site-footer">
-    <div class="container">© <span data-year></span> Chopin Shop · Paiement à la livraison</div>
+    <div class="container">
+      <div class="footer-cols">
+        <div class="footer-brand">
+          <a class="logo" href="/">Chopin Shop</a>
+          <p>Jewelry for every moment.<br>For ordinary days and big occasions.</p>
+          <a class="insta" href="https://www.instagram.com/chopinshop" target="_blank" rel="noopener">Instagram @chopinshop</a>
+        </div>
+        <div>
+          <h2>Jewelry</h2>
+          <a href="/shop">All jewelry</a>
+          <a href="/shop?category=colliers">Necklaces</a>
+          <a href="/shop?category=boucles-oreilles">Earrings</a>
+          <a href="/shop?category=bagues">Rings</a>
+          <a href="/shop?category=bracelets">Bracelets</a>
+        </div>
+        <div>
+          <h2>Here to help</h2>
+          <a href="mailto:bonjour@chopinshop.fr">bonjour@chopinshop.fr</a>
+          <a href="/panier">Your cart</a>
+          <a href="/#story">Our story</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Chopin Shop · Every detail counts.</span>
+        <span class="pay-chip">Cash on delivery</span>
+      </div>
+    </div>
   </footer>
 
+  <script type="module" src="/js/layout.js"></script>
   <script type="module" src="/js/commande.js"></script>
 </body>
 </html>

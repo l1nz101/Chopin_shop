@@ -3,13 +3,13 @@
 // Catégories autorisées (slug enregistré en base → libellé affiché).
 // Pour en ajouter une : ajoute une ligne ici, le front la récupère via /api/meta.
 export const CATEGORIES = [
-  { slug: "bagues", label: "Bagues" },
-  { slug: "colliers", label: "Colliers" },
+  { slug: "bagues", label: "Rings" },
+  { slug: "colliers", label: "Necklaces" },
   { slug: "bracelets", label: "Bracelets" },
-  { slug: "boucles-oreilles", label: "Boucles d'oreilles" },
+  { slug: "boucles-oreilles", label: "Earrings" },
   { slug: "felt-keychains", label: "Felt keychains" },
-  { slug: "collier-simple", label: "Collier simple" },
-  { slug: "keychain", label: "Keychain" },
+  { slug: "collier-simple", label: "Simple necklaces" },
+  { slug: "keychain", label: "Keychains" },
 ];
 
 // Statuts possibles d'une commande.
@@ -21,6 +21,7 @@ export const STATUSES = [
   { slug: "annulee", label: "Annulée" },
 ];
 
+export const HOME_ITEMS = 4;          // produits par catégorie sur l'accueil
 export const PAGE_SIZE = 24;          // produits par page du catalogue
 export const MAX_IMAGES = 8;          // photos max par produit
 export const MAX_ITEMS_PER_ORDER = 30;

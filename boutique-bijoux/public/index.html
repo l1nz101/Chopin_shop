@@ -1,82 +1,120 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chopin Shop — Handmade Jewelry and Accessories</title>
-  <meta name="description" content="Bagues, colliers, bracelets et boucles d'oreilles. Paiement à la livraison.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+  <meta name="description" content="Handmade rings, necklaces, bracelets, earrings and accessories. Cash on delivery.">
+  <meta name="theme-color" content="#C2D896">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
   <!-- En-tête (identique sur toutes les pages client) -->
+  <p class="announce"><span>Handmade in small batches</span><span>Cash on delivery</span></p>
   <header class="site-header">
     <div class="container">
       <a class="logo" href="/">Chopin Shop</a>
-      <nav class="nav" aria-label="Navigation principale">
-        <a href="/" aria-current="page">Boutique</a>
-        <a href="/panier" class="cart-link">Panier <span class="cart-count" hidden>0</span></a>
+      <nav id="main-nav" class="nav" aria-label="Main">
+          <a href="/shop">Shop all</a>
+          <a href="/shop?category=boucles-oreilles">Earrings</a>
+          <a href="/shop?category=colliers">Necklaces</a>
+          <a href="/shop?category=bagues">Rings</a>
+          <a href="/shop?category=bracelets">Bracelets</a>
       </nav>
+      <a href="/panier" class="cart-link">Cart <span class="cart-count">(0)</span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Menu"><span></span><span></span><span></span></button>
     </div>
   </header>
 
-  <main class="container">
+  <main>
     <section class="hero">
-      <span class="eyebrow">Collection</span>
-      <h1>Handmade Jewelry made for you</h1>
-      <p>Pièces choisies avec soin. Paiement à la réception de votre commande.</p>
+      <div class="hero-side hero-left" aria-hidden="true"><div class="hero-photo big"></div><div class="hero-photo small"></div></div>
+      <div class="hero-center">
+        <img class="rosette" src="/img/rosette.svg" alt="" width="300" height="300">
+        <h1>Jewelry with a little character</h1>
+        <p class="tagline">Small pieces, big stories.</p>
+        <a class="btn btn-primary btn-lg" href="#pick">Shop now</a>
+        <i class="sparkle s1"></i><i class="sparkle s2"></i><i class="sparkle s3"></i><i class="sparkle s4"></i>
+      </div>
+      <div class="hero-side hero-right" aria-hidden="true"><div class="hero-photo big"></div><div class="hero-photo small"></div></div>
     </section>
 
-    <section class="shop" aria-label="Catalogue">
-      <!-- Barre d'outils : recherche, tri, bouton filtres (mobile) -->
-      <div class="toolbar">
-        <label class="search">
-          <span class="sr-only">Rechercher un bijou</span>
-          <input id="search" class="input" type="search" placeholder="Rechercher un bijou…" maxlength="60" autocomplete="off">
-        </label>
-        <label>
-          <span class="sr-only">Trier</span>
-          <select id="sort" class="input">
-            <option value="new">Nouveautés</option>
-            <option value="price_asc">Prix croissant</option>
-            <option value="price_desc">Prix décroissant</option>
-          </select>
-        </label>
-        <button id="filters-toggle" class="btn btn-ghost filters-toggle" type="button" aria-expanded="false" aria-controls="filters">Filtres</button>
+    <div class="beads" aria-hidden="true"></div>
+
+    <section id="pick" class="container pick" aria-labelledby="pick-title">
+      <h2 id="pick-title">Pick your treasure</h2>
+      <!-- Rempli par js/home.js -->
+      <div id="category-cards" class="category-cards">
+        <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
       </div>
+    </section>
 
-      <!-- Filtres -->
-      <aside id="filters" class="filters" hidden>
-        <h3>Filtrer</h3>
-        <fieldset class="filter-group">
-          <legend>Catégorie</legend>
-          <div id="filter-category" class="chips"></div>
-        </fieldset>
-        <fieldset class="filter-group">
-          <legend>Prix (<span data-currency></span>)</legend>
-          <div class="price-range">
-            <label><span class="sr-only">Prix minimum</span><input id="price-min" class="input" type="number" min="0" inputmode="decimal" placeholder="Min"></label>
-            <label><span class="sr-only">Prix maximum</span><input id="price-max" class="input" type="number" min="0" inputmode="decimal" placeholder="Max"></label>
-          </div>
-        </fieldset>
-        <button id="filters-reset" class="btn-link" type="button">Réinitialiser les filtres</button>
-      </aside>
+    <!-- Une section par catégorie, remplie par js/home.js -->
+    <div id="category-sections"></div>
 
-      <!-- Résultats -->
-      <div class="results">
-        <p id="results-info" class="results-info" aria-live="polite"></p>
-        <div id="product-grid" class="product-grid"></div>
-        <nav id="pagination" class="pagination" aria-label="Pagination"></nav>
+    <section id="story" class="story">
+      <div class="container">
+        <div>
+          <h2>Every piece is assembled by hand</h2>
+          <p>Rings, necklaces, keychains and small accessories, made in small batches.</p>
+        </div>
+        <div class="stamp" aria-hidden="true"><span>Hand<br>made</span></div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">© <span data-year></span> Chopin Shop · Paiement à la livraison</div>
+  <section class="newsletter" aria-labelledby="news-title">
+    <div class="container">
+      <div class="news-text">
+        <p class="kicker">A sweet note, now and then</p>
+        <h2 id="news-title">A little gold in your mailbox</h2>
+        <p>New pieces, inspiration and small treats just for you.</p>
+      </div>
+      <img class="news-art" src="/img/envelope.svg" alt="" width="236" height="244" loading="lazy">
+      <form class="news-form" id="newsletter-form" novalidate>
+        <div class="news-field">
+          <label class="sr-only" for="news-email">Your email address</label>
+          <input id="news-email" name="email" type="email" placeholder="Your email address" maxlength="120" autocomplete="email" required>
+          <button class="btn btn-primary" type="submit">Subscribe</button>
+        </div>
+        <p class="news-note" id="news-msg" role="status">Only nice things, unsubscribe anytime.</p>
+      </form>
+    </div>
+  </section>
+
+  <footer class="site-footer with-beads">
+    <div class="container">
+      <div class="footer-cols">
+        <div class="footer-brand">
+          <a class="logo" href="/">Chopin Shop</a>
+          <p>Jewelry for every moment.<br>For ordinary days and big occasions.</p>
+          <a class="insta" href="https://www.instagram.com/chopinshop" target="_blank" rel="noopener">Instagram @chopinshop</a>
+        </div>
+        <div>
+          <h2>Jewelry</h2>
+          <a href="/shop">All jewelry</a>
+          <a href="/shop?category=colliers">Necklaces</a>
+          <a href="/shop?category=boucles-oreilles">Earrings</a>
+          <a href="/shop?category=bagues">Rings</a>
+          <a href="/shop?category=bracelets">Bracelets</a>
+        </div>
+        <div>
+          <h2>Here to help</h2>
+          <a href="mailto:bonjour@chopinshop.fr">bonjour@chopinshop.fr</a>
+          <a href="/panier">Your cart</a>
+          <a href="/#story">Our story</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Chopin Shop · Every detail counts.</span>
+        <span class="pay-chip">Cash on delivery</span>
+      </div>
+    </div>
   </footer>
 
-  <script type="module" src="/js/catalogue.js"></script>
+  <script type="module" src="/js/layout.js"></script>
+  <script type="module" src="/js/home.js"></script>
 </body>
 </html>

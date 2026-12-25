@@ -1,39 +1,74 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Panier — Chopin Shop</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+  <title>Your cart — Chopin Shop</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#C2D896">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+  <!-- En-tête (identique sur toutes les pages client) -->
+  <p class="announce"><span>Handmade in small batches</span><span>Cash on delivery</span></p>
   <header class="site-header">
     <div class="container">
       <a class="logo" href="/">Chopin Shop</a>
-      <nav class="nav" aria-label="Navigation principale">
-        <a href="/">Boutique</a>
-        <a href="/panier" class="cart-link" aria-current="page">Panier <span class="cart-count" hidden>0</span></a>
+      <nav id="main-nav" class="nav" aria-label="Main">
+          <a href="/shop">Shop all</a>
+          <a href="/shop?category=boucles-oreilles">Earrings</a>
+          <a href="/shop?category=colliers">Necklaces</a>
+          <a href="/shop?category=bagues">Rings</a>
+          <a href="/shop?category=bracelets">Bracelets</a>
       </nav>
+      <a href="/panier" class="cart-link" aria-current="page">Cart <span class="cart-count">(0)</span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Menu"><span></span><span></span><span></span></button>
     </div>
   </header>
 
-  <main class="container">
-    <h1 class="page-title">Votre panier</h1>
-    <p id="cart-alert" class="alert alert-info" hidden></p>
-
-    <!-- Rempli par js/panier.js -->
-    <div id="cart" class="cart-layout">
-      <div class="skeleton" style="height: 220px"></div>
+  <main>
+    <div class="container">
+      <h1 class="page-title with-sparkle">Your little treasures</h1>
+      <p id="cart-alert" class="alert alert-info" hidden></p>
+      <!-- Rempli par js/panier.js -->
+      <div id="cart" class="cart-layout"><div class="skeleton" style="height: 220px"></div></div>
     </div>
+    <div class="beads" aria-hidden="true"></div>
   </main>
 
   <footer class="site-footer">
-    <div class="container">© <span data-year></span> Chopin Shop · Paiement à la livraison</div>
+    <div class="container">
+      <div class="footer-cols">
+        <div class="footer-brand">
+          <a class="logo" href="/">Chopin Shop</a>
+          <p>Jewelry for every moment.<br>For ordinary days and big occasions.</p>
+          <a class="insta" href="https://www.instagram.com/chopinshop" target="_blank" rel="noopener">Instagram @chopinshop</a>
+        </div>
+        <div>
+          <h2>Jewelry</h2>
+          <a href="/shop">All jewelry</a>
+          <a href="/shop?category=colliers">Necklaces</a>
+          <a href="/shop?category=boucles-oreilles">Earrings</a>
+          <a href="/shop?category=bagues">Rings</a>
+          <a href="/shop?category=bracelets">Bracelets</a>
+        </div>
+        <div>
+          <h2>Here to help</h2>
+          <a href="mailto:bonjour@chopinshop.fr">bonjour@chopinshop.fr</a>
+          <a href="/panier">Your cart</a>
+          <a href="/#story">Our story</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Chopin Shop · Every detail counts.</span>
+        <span class="pay-chip">Cash on delivery</span>
+      </div>
+    </div>
   </footer>
 
+  <script type="module" src="/js/layout.js"></script>
   <script type="module" src="/js/panier.js"></script>
 </body>
 </html>

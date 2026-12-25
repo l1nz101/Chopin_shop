@@ -1,6 +1,7 @@
 // Routes des commandes : création publique + gestion admin.
 
 import { json, error, readJson, cleanString, toInt, placeholders } from "./utils.js";
+import { DELIVERY_METHODS, deliveryFee, findWilaya } from "./delivery.js";
 import { STATUSES, MAX_ITEMS_PER_ORDER, MAX_QTY_PER_ITEM } from "./config.js";
 
 const STATUS_SLUGS = STATUSES.map((s) => s.slug);
@@ -15,33 +16,40 @@ function validateCustomer(c) {
     last_name: cleanString(c?.last_name, 60),
     phone: cleanString(c?.phone, 30),
     address: cleanString(c?.address, 200),
-    wilaya: cleanString(c?.wilaya, 60),
+    wilaya: cleanString(c?.wilaya, 2),          // numéro, ex. "16"
+    baladiya: cleanString(c?.baladiya, 80),
+    delivery_method: c?.delivery_method,
     email: cleanString(c?.email, 120),
     note: cleanString(c?.note, 500),
   };
-  if (!data.first_name) return { err: "Le prénom est obligatoire." };
-  if (!data.last_name) return { err: "Le nom est obligatoire." };
+  if (!data.first_name) return { err: "Please enter your first name." };
+  if (!data.last_name) return { err: "Please enter your last name." };
   // Téléphone : chiffres, espaces, points, tirets, + au début ; 9 à 15 chiffres.
   const digits = data.phone.replace(/[\s.\-]/g, "");
-  if (!/^\+?\d{9,15}$/.test(digits)) return { err: "Numéro de téléphone invalide." };
+  if (!/^\+?\d{9,15}$/.test(digits)) return { err: "Please enter a valid phone number." };
   data.phone = digits;
-  if (data.address.length < 5) return { err: "L'adresse est trop courte." };
-  if (data.wilaya.length < 2) return { err: "La wilaya / ville est obligatoire." };
-  if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return { err: "Adresse e-mail invalide." };
+  const wilaya = findWilaya(data.wilaya, data.baladiya);
+  if (!wilaya) return { err: "Please choose your wilaya and baladiya." };
+  if (!DELIVERY_METHODS.includes(data.delivery_method)) return { err: "Please choose a delivery method." };
+  // L'adresse n'est pas nécessaire pour un retrait au bureau du livreur.
+  if (data.delivery_method === "home" && data.address.length < 5) return { err: "Please enter your full delivery address." };
+  data.delivery_fee = deliveryFee(data.wilaya, data.delivery_method);
+  data.wilaya = `${wilaya.code} ${wilaya.name}`;  // texte lisible enregistré en base
+  if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return { err: "Please enter a valid email address." };
   return { data };
 }
 
 /** Regroupe les lignes du panier par produit et valide les quantités. */
 function normalizeItems(items) {
-  if (!Array.isArray(items) || items.length === 0) return { err: "Le panier est vide." };
+  if (!Array.isArray(items) || items.length === 0) return { err: "Your cart is empty." };
   const map = new Map();
   for (const it of items) {
     const id = toInt(it?.id, 1);
     const qty = toInt(it?.qty, 1, MAX_QTY_PER_ITEM);
-    if (id === null || qty === null) return { err: "Article du panier invalide." };
+    if (id === null || qty === null) return { err: "Invalid cart item." };
     map.set(id, Math.min((map.get(id) || 0) + qty, MAX_QTY_PER_ITEM));
   }
-  if (map.size > MAX_ITEMS_PER_ORDER) return { err: "Trop d'articles différents dans le panier." };
+  if (map.size > MAX_ITEMS_PER_ORDER) return { err: "Too many different items in the cart." };
   return { data: [...map].map(([id, qty]) => ({ id, qty })) };
 }
 
@@ -80,29 +88,30 @@ export async function createOrder(request, env) {
   const products = new Map(results.map((p) => [p.id, p]));
 
   // 2. Vérification préalable (message clair dans le cas courant)
-  let total = 0;
+  let subtotal = 0;
   for (const it of items) {
     const p = products.get(it.id);
-    if (!p) return error("Un produit de votre panier n'est plus disponible.", 409, { productId: it.id, available: 0 });
+    if (!p) return error("An item in your cart is no longer available.", 409, { productId: it.id, available: 0 });
     if (p.stock < it.qty) {
-      return error(`Stock insuffisant pour « ${p.name} » (${p.stock} disponible${p.stock > 1 ? "s" : ""}).`, 409, {
+      return error(`Not enough stock for “${p.name}” (${p.stock} left).`, 409, {
         productId: p.id,
         available: p.stock,
       });
     }
-    total += p.price * it.qty;
+    subtotal += p.price * it.qty;
   }
 
   // 3. Écriture en une seule transaction (env.DB.batch).
   //    Le numéro définitif CMD-000123 dépend de l'id, inconnu avant l'insertion :
   //    on insère avec un numéro temporaire unique, qui sert aussi à relier les lignes.
   const c = cust.data;
+  const total = subtotal + c.delivery_fee; // frais relus côté serveur, jamais ceux du navigateur
   const tmp = `TMP-${crypto.randomUUID()}`;
   const statements = [
     env.DB.prepare(
-      `INSERT INTO orders (order_number, first_name, last_name, phone, address, wilaya, email, note, total)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    ).bind(tmp, c.first_name, c.last_name, c.phone, c.address, c.wilaya, c.email, c.note, total),
+      `INSERT INTO orders (order_number, first_name, last_name, phone, address, wilaya, baladiya, delivery_method, delivery_fee, email, note, total)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(tmp, c.first_name, c.last_name, c.phone, c.address, c.wilaya, c.baladiya, c.delivery_method, c.delivery_fee, c.email, c.note, total),
   ];
   for (const it of items) {
     const p = products.get(it.id);
@@ -130,8 +139,8 @@ export async function createOrder(request, env) {
     if (String(e?.message || e).includes("CHECK constraint failed")) {
       // Un autre client a acheté la même pièce entre-temps : on dit laquelle.
       const short = await findShortage(env, items);
-      const name = short?.name || "un article";
-      return error(`Stock insuffisant pour « ${name} ». Votre panier a été mis à jour.`, 409, {
+      const name = short?.name || "an item";
+      return error(`Not enough stock for “${name}”. Your cart has been updated.`, 409, {
         productId: short?.id,
         available: short?.available ?? 0,
       });
@@ -140,7 +149,7 @@ export async function createOrder(request, env) {
   }
 
   const orderNumber = batchResults.at(-1).results[0].order_number;
-  return json({ ok: true, orderNumber, total }, 201);
+  return json({ ok: true, orderNumber, subtotal, deliveryFee: c.delivery_fee, total }, 201);
 }
 
 // ===================== ADMIN =====================

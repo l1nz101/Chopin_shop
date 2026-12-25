@@ -1,9 +1,10 @@
-// Page d'accueil : catalogue avec filtres, recherche, tri et pagination.
+// Page boutique : catalogue avec filtres, recherche, tri et pagination.
 // L'état des filtres est reflété dans l'URL (?category=bagues&sort=price_asc…)
 // pour que l'on puisse partager un lien ou revenir en arrière.
 import "./cart.js";
 import { CONFIG } from "./config.js";
-import { api, html, render, formatPrice, toMinorUnits, fromMinorUnits, imageUrl, stockBadge, debounce } from "./utils.js";
+import { api, html, render, toMinorUnits, fromMinorUnits, debounce } from "./utils.js";
+import { productCard } from "./cards.js";
 
 const $ = (sel) => document.querySelector(sel);
 const grid = $("#product-grid");
@@ -34,9 +35,14 @@ let meta = { categories: [], materials: [] };
 // ---------- Filtres (puces) ----------
 function renderChips() {
   render($("#filter-category"), [
-    chip("category", "", "Toutes"),
+    chip("category", "", "All"),
     meta.categories.map((c) => chip("category", c.slug, c.label)),
   ]);
+  $("#material-group").hidden = meta.materials.length === 0;
+  render($("#filter-material"), [chip("material", "", "All"), meta.materials.map((m) => chip("material", m, m))]);
+  const label = meta.categories.find((c) => c.slug === state.category)?.label || "Shop all";
+  $("#shop-title").textContent = label;
+  document.title = `${label} — ${CONFIG.SHOP_NAME}`;
 }
 function chip(key, value, label) {
   return html`<button type="button" class="chip" data-key="${key}" data-value="${value}" aria-pressed="${String(state[key] === value)}">${label}</button>`;
@@ -97,7 +103,7 @@ pagination.addEventListener("click", (e) => {
   if (!btn) return;
   state.page = Number(btn.dataset.page);
   load();
-  window.scrollTo({ top: $(".shop").offsetTop - 80, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
 // ---------- Chargement des produits ----------
@@ -125,42 +131,29 @@ async function load() {
   } catch (err) {
     if (current !== requestId) return;
     render(grid, "");
-    info.textContent = "Impossible de charger les produits. Réessayez dans un instant.";
+    info.textContent = "We couldn't load the products. Please try again in a moment.";
     console.error(err);
   }
 }
 
 function renderProducts({ items, total, page, pages }) {
-  info.textContent = total === 0 ? "" : `${total} bijou${total > 1 ? "x" : ""}`;
+  info.textContent = total === 0 ? "" : `${total} little treasure${total > 1 ? "s" : ""}`;
 
   if (items.length === 0) {
     render(grid, html`<div class="empty-state" style="grid-column: 1 / -1">
-      <h2>Aucun bijou trouvé</h2>
-      <p>Essayez d'élargir la recherche ou de retirer un filtre.</p>
+      <h2>Nothing found</h2>
+      <p>Try a wider search or remove a filter.</p>
     </div>`);
     render(pagination, "");
     return;
   }
 
-  const categoryLabel = (slug) => meta.categories.find((c) => c.slug === slug)?.label || "";
-
-  render(grid, items.map((p) => html`
-    <a class="product-card ${p.stock <= 0 ? "is-out" : ""}" href="/produit?id=${p.id}">
-      <div class="thumb">
-        <img src="${imageUrl(p.image, "thumb")}" alt="${p.name}" loading="lazy" width="400" height="400">
-        ${stockBadge(p.stock)}
-      </div>
-      <div class="body">
-        <span class="meta">${categoryLabel(p.category)}${p.material ? ` · ${p.material}` : ""}</span>
-        <span class="name">${p.name}</span>
-        <span class="price">${formatPrice(p.price)}</span>
-      </div>
-    </a>`));
+  render(grid, items.map(productCard));
 
   render(pagination, pages > 1 ? html`
-    <button class="btn btn-ghost" type="button" data-page="${page - 1}" ${page <= 1 ? html`disabled` : ""}>Précédent</button>
+    <button class="btn btn-ghost" type="button" data-page="${page - 1}" ${page <= 1 ? html`disabled` : ""}>Previous</button>
     <span>Page ${page} / ${pages}</span>
-    <button class="btn btn-ghost" type="button" data-page="${page + 1}" ${page >= pages ? html`disabled` : ""}>Suivant</button>` : "");
+    <button class="btn btn-ghost" type="button" data-page="${page + 1}" ${page >= pages ? html`disabled` : ""}>Next</button>` : "");
 }
 
 // ---------- Démarrage ----------

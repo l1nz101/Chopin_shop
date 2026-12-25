@@ -6,9 +6,9 @@
   "description": "Boutique de bijoux : Cloudflare Workers + D1 + Cloudinary",
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
-    "db:local": "wrangler d1 execute boutique-db --local --file=./schema.sql",
-    "db:remote": "wrangler d1 execute boutique-db --remote --file=./schema.sql",
+    "deploy": "wrangler d1 migrations apply boutique-db --remote && wrangler deploy",
+    "db:local": "wrangler d1 execute boutique-db --local --file=./schema.sql && wrangler d1 migrations apply boutique-db --local",
+    "db:remote": "wrangler d1 execute boutique-db --remote --file=./schema.sql && wrangler d1 migrations apply boutique-db --remote",
     "seed:local": "wrangler d1 execute boutique-db --local --file=./seed.sql",
     "hash": "node scripts/hash-password.mjs"
   },
