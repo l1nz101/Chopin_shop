@@ -57,8 +57,7 @@ export function qtyInCart(id) {
 export function updateCartCount() {
   const count = getCart().reduce((sum, i) => sum + i.qty, 0);
   document.querySelectorAll(".cart-count").forEach((el) => {
-    el.textContent = count;
-    el.hidden = count === 0;
+    el.textContent = `(${count})`;
   });
 }
 

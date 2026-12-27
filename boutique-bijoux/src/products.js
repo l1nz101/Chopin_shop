@@ -1,7 +1,7 @@
 // Routes des produits : catalogue public + gestion admin.
 
 import { json, error, readJson, cleanString, toInt, placeholders } from "./utils.js";
-import { CATEGORIES, PAGE_SIZE, MAX_IMAGES } from "./config.js";
+import { CATEGORIES, HOME_ITEMS, PAGE_SIZE, MAX_IMAGES } from "./config.js";
 
 const CATEGORY_SLUGS = CATEGORIES.map((c) => c.slug);
 
@@ -25,6 +25,26 @@ export async function getMeta(env) {
     "SELECT DISTINCT material FROM products WHERE active = 1 AND material <> '' ORDER BY material"
   ).run();
   return json({ categories: CATEGORIES, materials: results.map((r) => r.material) });
+}
+
+/** GET /api/home : pour chaque catégorie non vide, ses derniers produits (en stock d'abord). */
+export async function getHome(env) {
+  const { results } = await env.DB.prepare(
+    `SELECT id, name, price, category, material, stock, image, total FROM (
+       SELECT p.id, p.name, p.price, p.category, p.material, p.stock, ${FIRST_IMAGE},
+              COUNT(*) OVER (PARTITION BY p.category) AS total,
+              ROW_NUMBER() OVER (
+                PARTITION BY p.category
+                ORDER BY (p.stock > 0) DESC, p.created_at DESC, p.id DESC
+              ) AS rank
+       FROM products p WHERE p.active = 1
+     ) WHERE rank <= ? ORDER BY rank`
+  ).bind(HOME_ITEMS).run();
+
+  const sections = CATEGORIES
+    .map((c) => ({ ...c, items: results.filter((r) => r.category === c.slug) }))
+    .filter((c) => c.items.length > 0);
+  return json({ sections });
 }
 
 /**
@@ -94,7 +114,7 @@ export async function getProduct(env, id) {
     env.DB.prepare("SELECT image_id FROM product_images WHERE product_id = ? ORDER BY position, id").bind(id),
   ]);
   const product = prodRes.results[0];
-  if (!product) return error("Produit introuvable.", 404);
+  if (!product) return error("Product not found.", 404);
   product.images = imgRes.results.map((r) => r.image_id);
   return json(product);
 }
@@ -106,7 +126,7 @@ export async function getCartProducts(request, env) {
   if (ids.length === 0) return json({ items: [] });
 
   const { results } = await env.DB.prepare(
-    `SELECT p.id, p.name, p.price, p.stock, ${FIRST_IMAGE}
+    `SELECT p.id, p.name, p.price, p.category, p.stock, ${FIRST_IMAGE}
      FROM products p WHERE p.active = 1 AND p.id IN (${placeholders(ids.length)})`
   ).bind(...ids).run();
   return json({ items: results });

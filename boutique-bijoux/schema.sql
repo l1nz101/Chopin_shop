@@ -3,6 +3,8 @@
 -- Exécution :
 --   npx wrangler d1 execute boutique-db --local  --file=./schema.sql
 --   npx wrangler d1 execute boutique-db --remote --file=./schema.sql
+-- Les changements plus récents (livraison, newsletter) sont dans migrations/.
+-- `npm run db:local` et `npm run db:remote` appliquent les deux.
 -- Les prix sont des entiers dans la plus petite unité de la devise
 -- (pour le dinar : 1 = 1 DA).
 -- =========================================================

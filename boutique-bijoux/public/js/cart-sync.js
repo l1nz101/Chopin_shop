@@ -20,14 +20,14 @@ export async function loadCartProducts() {
     const product = byId.get(id);
     if (!product || product.stock <= 0) {
       setQty(id, 0);
-      changes.push(product ? `« ${product.name} » est en rupture et a été retiré.` : "Un article n'est plus disponible et a été retiré.");
+      changes.push(product ? `“${product.name}” is sold out and was removed.` : "An item is no longer available and was removed.");
       continue;
     }
     let finalQty = qty;
     if (qty > product.stock) {
       finalQty = product.stock;
       setQty(id, finalQty);
-      changes.push(`Quantité de « ${product.name} » ramenée à ${finalQty} (stock disponible).`);
+      changes.push(`“${product.name}” was reduced to ${finalQty} (available stock).`);
     }
     lines.push({ product, qty: finalQty });
   }

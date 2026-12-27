@@ -16,6 +16,7 @@ boutique-bijoux/
 ├── wrangler.jsonc          Configuration du Worker (liaison D1 "DB", dossier public/)
 ├── package.json            Scripts npm (dev, deploy, db, hash)
 ├── schema.sql              Tables, contraintes et index D1
+├── migrations/             Évolutions de la base (livraison, newsletter)
 ├── seed.sql                Produits de démonstration (facultatif, en local)
 ├── .dev.vars.example       Modèle des secrets pour le développement local
 ├── scripts/
@@ -25,10 +26,13 @@ boutique-bijoux/
 │   ├── auth.js             Connexion admin, cookie de session signé
 │   ├── products.js         Catalogue public + CRUD produits admin
 │   ├── orders.js           Création de commande (transaction) + gestion admin
+│   ├── delivery.js         ← À ADAPTER : frais de livraison par wilaya
+│   ├── newsletter.js       Inscriptions à la newsletter
 │   ├── config.js           Catégories, statuts, limites
 │   └── utils.js            Réponses JSON, validation
 └── public/                 Front (servi tel quel)
-    ├── index.html          Catalogue
+    ├── index.html          Accueil : catégories + 4 produits par catégorie
+    ├── shop.html           Boutique : tous les produits, filtres, recherche (/shop)
     ├── produit.html        Fiche produit (/produit?id=…)
     ├── panier.html         Panier
     ├── commande.html       Formulaire de commande
@@ -37,11 +41,16 @@ boutique-bijoux/
     ├── _headers            En-têtes de sécurité
     ├── css/style.css       Charte (variables de couleur dans :root)
     ├── css/admin.css       Styles spécifiques à l'admin
+    ├── data/wilayas.json   58 wilayas et leurs 1 541 communes (source : github.com/othmanus/algeria-cities)
+    ├── fonts/, img/        Polices (Fraunces, DM Sans) et petits dessins
     └── js/
         ├── config.js       ← À ADAPTER : cloud name Cloudinary, devise, nom
         ├── utils.js        HTML échappé, prix, URL d'images, appels API
         ├── cart.js         Panier (localStorage)
         ├── cart-sync.js    Recharge prix et stock du panier depuis l'API
+        ├── layout.js           Menu mobile et newsletter
+        ├── home.js, cards.js, motifs.js   Accueil, cartes produits, dessins par catégorie
+        ├── picker.js           Liste avec recherche (wilaya, baladiya)
         ├── catalogue.js, produit.js, panier.js, commande.js, confirmation.js
         └── admin.js        Panneau admin + widget Cloudinary
 ```
@@ -111,11 +120,15 @@ npm run dev
 ```bash
 npm run deploy
 ```
+Cette commande met d'abord la base à jour (`migrations/`), puis publie le site. **N'utilise pas `wrangler deploy` seul** après avoir récupéré cette version : sans la mise à jour de la base, les commandes échoueraient. Si Cloudflare publie automatiquement depuis GitHub, lance `npx wrangler d1 migrations apply boutique-db --remote` avant de pousser le code, ou mets `npm run deploy` comme commande de déploiement.
+
 Le terminal affiche l'adresse publique, du type `https://boutique-bijoux.<ton-sous-domaine>.workers.dev`. Fais une commande test sur cette adresse, puis supprime-la ou annule-la depuis l'admin.
 
 ---
 
 ## Personnaliser
+- **Frais de livraison** : `DEFAULT_FEES` et `FEES_BY_WILAYA` dans `src/delivery.js`.
+- **Inscrits à la newsletter** : `npx wrangler d1 execute boutique-db --remote --command "SELECT email, created_at FROM subscribers"`.
 - **Nom de la boutique** : `public/js/config.js` (SHOP_NAME), le `<header>` de chaque page HTML et `wrangler.jsonc`.
 - **Couleurs** : variables `:root` en haut de `public/css/style.css`.
 - **Catégories** : `CATEGORIES` dans `src/config.js` (le front les récupère automatiquement).
@@ -151,6 +164,9 @@ Le terminal affiche l'adresse publique, du type `https://boutique-bijoux.<ton-so
 | GET | `/api/products?category&material&min&max&q&sort&page` | public | Catalogue filtré (24 par page) |
 | GET | `/api/products/:id` | public | Fiche produit + photos |
 | GET | `/api/cart?ids=1,2,3` | public | Prix et stock à jour des articles du panier |
+| GET | `/api/home` | public | 4 produits par catégorie pour l'accueil |
+| GET | `/api/delivery` | public | Frais de livraison |
+| POST | `/api/newsletter` | public | Inscription à la newsletter |
 | POST | `/api/orders` | public | Création d'une commande |
 | POST | `/api/admin/login` · `/api/admin/logout` | public | Connexion / déconnexion |
 | GET | `/api/admin/me` | admin | Vérifie la session |

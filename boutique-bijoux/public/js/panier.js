@@ -1,7 +1,8 @@
 // Page panier : liste, quantités, suppression, total.
 import { setQty, removeFromCart } from "./cart.js";
 import { loadCartProducts } from "./cart-sync.js";
-import { html, render, formatPrice, imageUrl } from "./utils.js";
+import { productPhoto } from "./cards.js";
+import { html, render, formatPrice } from "./utils.js";
 
 const container = document.querySelector("#cart");
 const alertBox = document.querySelector("#cart-alert");
@@ -18,16 +19,16 @@ async function init() {
     renderCart();
   } catch (err) {
     console.error(err);
-    render(container, html`<p class="alert alert-error">Impossible de charger le panier. Réessayez dans un instant.</p>`);
+    render(container, html`<p class="alert alert-error">We couldn't load your cart. Please try again in a moment.</p>`);
   }
 }
 
 function renderCart() {
   if (lines.length === 0) {
     render(container, html`<div class="empty-state" style="grid-column: 1 / -1">
-      <h2>Votre panier est vide</h2>
-      <p>Découvrez nos bijoux et ajoutez vos coups de cœur.</p>
-      <a class="btn btn-primary" href="/">Voir la boutique</a>
+      <h2>Your cart is empty</h2>
+      <p>Have a look around and pick your treasures.</p>
+      <a class="btn btn-primary" href="/shop">Shop all</a>
     </div>`);
     return;
   }
@@ -39,31 +40,32 @@ function renderCart() {
     <ul class="cart-list">
       ${lines.map(({ product: p, qty }) => html`
         <li class="cart-item" data-id="${p.id}">
-          <a href="/produit?id=${p.id}"><img src="${imageUrl(p.image, "thumb")}" alt="${p.name}" loading="lazy"></a>
+          <a class="mini-photo" href="/produit?id=${p.id}">${productPhoto(p)}</a>
           <div>
             <a class="name" href="/produit?id=${p.id}">${p.name}</a>
-            <div class="results-info">${formatPrice(p.price)} l'unité</div>
+            <div class="results-info">${formatPrice(p.price)} each</div>
             <div class="line">
-              <div class="qty" role="group" aria-label="Quantité de ${p.name}">
-                <button type="button" data-action="dec" ${qty <= 1 ? html`disabled` : ""} aria-label="Diminuer">−</button>
-                <input type="number" min="1" max="${p.stock}" value="${qty}" data-action="set" aria-label="Quantité">
-                <button type="button" data-action="inc" ${qty >= p.stock ? html`disabled` : ""} aria-label="Augmenter">+</button>
+              <div class="qty" role="group" aria-label="Quantity of ${p.name}">
+                <button type="button" data-action="dec" ${qty <= 1 ? html`disabled` : ""} aria-label="Decrease">−</button>
+                <input type="number" min="1" max="${p.stock}" value="${qty}" data-action="set" aria-label="Quantity">
+                <button type="button" data-action="inc" ${qty >= p.stock ? html`disabled` : ""} aria-label="Increase">+</button>
               </div>
               <strong>${formatPrice(p.price * qty)}</strong>
-              <button type="button" class="btn-link" data-action="remove">Retirer</button>
+              <button type="button" class="btn-link" data-action="remove">Remove</button>
             </div>
-            ${qty >= p.stock ? html`<p class="warning">Stock maximum atteint (${p.stock}).</p>` : ""}
+            ${qty >= p.stock ? html`<p class="warning">That's all we have in stock (${p.stock}).</p>` : ""}
           </div>
         </li>`)}
     </ul>
 
-    <aside class="summary" aria-label="Récapitulatif">
-      <h2>Récapitulatif</h2>
-      <div class="summary-row"><span>Articles</span><span>${count}</span></div>
-      <div class="summary-row summary-total"><span>Total</span><span>${formatPrice(total)}</span></div>
-      <p class="note">Paiement en espèces à la livraison.</p>
-      <a class="btn btn-primary btn-block" href="/commande">Passer commande</a>
-      <a class="btn btn-ghost btn-block" href="/" style="margin-top: 10px">Continuer mes achats</a>
+    <aside class="summary" aria-label="Order summary">
+      <h2>Order summary</h2>
+      <div class="summary-row"><span>Items</span><span>${count}</span></div>
+      <div class="summary-row"><span>Shipping</span><span>At checkout</span></div>
+      <div class="summary-row summary-total"><span>Subtotal</span><span>${formatPrice(total)}</span></div>
+      <p class="note">Cash on delivery.</p>
+      <a class="btn btn-primary btn-block" href="/commande">Checkout</a>
+      <a class="btn-link" href="/shop">Continue shopping</a>
     </aside>`);
 }
 

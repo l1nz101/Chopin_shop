@@ -38,12 +38,12 @@ export function render(el, content) {
 
 // ---------- Prix ----------
 const factor = 10 ** CONFIG.PRICE_DECIMALS;
-const priceFormat = new Intl.NumberFormat("fr-FR", {
+const priceFormat = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: CONFIG.PRICE_DECIMALS,
   maximumFractionDigits: CONFIG.PRICE_DECIMALS,
 });
 
-/** 3500 → "3 500 DA" (la valeur reçue est en plus petite unité). */
+/** 3500 → "3,500 DZD" (la valeur reçue est en plus petite unité). */
 export function formatPrice(amount) {
   return `${priceFormat.format((amount || 0) / factor)} ${CONFIG.CURRENCY}`;
 }
@@ -68,7 +68,7 @@ const SIZES = {
 const PLACEHOLDER =
   "data:image/svg+xml;charset=utf-8," +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#DCEBC8"/><circle cx="200" cy="185" r="62" fill="none" stroke="#B7D68F" stroke-width="10"/><circle cx="200" cy="112" r="16" fill="#B7D68F"/><text x="200" y="305" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#6F6A5D">Photo à venir</text></svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#E3EDCF"/><circle cx="200" cy="185" r="62" fill="none" stroke="#C2D896" stroke-width="10"/><circle cx="200" cy="112" r="16" fill="#C2D896"/><text x="200" y="305" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#6D435A">Photo coming soon</text></svg>`
   );
 
 export function imageUrl(publicId, size = "thumb") {
@@ -79,9 +79,9 @@ export function imageUrl(publicId, size = "thumb") {
 
 // ---------- Stock ----------
 export function stockBadge(stock) {
-  if (stock <= 0) return html`<span class="badge badge-out">Rupture</span>`;
-  if (stock < CONFIG.LOW_STOCK) return html`<span class="badge badge-low">Dernières pièces</span>`;
-  return html`<span class="badge badge-ok">En stock</span>`;
+  if (stock <= 0) return html`<span class="badge badge-out">Sold out</span>`;
+  if (stock < CONFIG.LOW_STOCK) return html`<span class="badge badge-low">Last pieces</span>`;
+  return ""; // en stock : pas de badge, pour laisser la place à la photo
 }
 
 // ---------- Appels à l'API ----------
@@ -96,7 +96,7 @@ export async function api(path, { method = "GET", body } = {}) {
   let data = null;
   try { data = await res.json(); } catch { /* réponse vide */ }
   if (!res.ok) {
-    const err = new Error(data?.error || `Erreur ${res.status}`);
+    const err = new Error(data?.error || `Error ${res.status}`);
     err.status = res.status;
     err.data = data;
     throw err;

@@ -7,7 +7,7 @@ export const CONFIG = {
 
   // Devise : les prix sont stockés en entiers dans la plus petite unité.
   // Dinar algérien : PRICE_DECIMALS = 0 (1 = 1 DA). Euro : CURRENCY "€", PRICE_DECIMALS = 2.
-  CURRENCY: "DA",
+  CURRENCY: "DZD",
   PRICE_DECIMALS: 0,
 
   // Cloudinary : ton "Cloud name" (page d'accueil de la console) et le preset non signé.

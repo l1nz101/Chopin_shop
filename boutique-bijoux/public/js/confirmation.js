@@ -10,10 +10,11 @@ let last = null;
 try { last = JSON.parse(sessionStorage.getItem("derniere_commande") || "null"); } catch { /* ignore */ }
 
 if (last && last.orderNumber === number) {
-  if (last.name) document.querySelector("#confirm-title").textContent = `Merci ${last.name} !`;
+  if (last.name) document.querySelector("#confirm-title").textContent = `Thank you, ${last.name}!`;
   render(document.querySelector("#order-recap"), html`
-    <ul class="mini-items" style="text-align: left; max-width: 360px; margin: 0 auto 16px">
+    <ul class="mini-items">
       ${last.items.map((it) => html`<li><span>${it.name}</span><span>× ${it.qty}</span></li>`)}
-      <li class="summary-total"><span>Total à régler</span><span>${formatPrice(last.total)}</span></li>
+      <li><span>Delivery</span><span>${formatPrice(last.deliveryFee)}</span></li>
+      <li class="summary-total"><span>Total to pay</span><span>${formatPrice(last.total)}</span></li>
     </ul>`);
 }
