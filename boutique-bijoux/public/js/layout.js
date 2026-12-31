@@ -1,5 +1,6 @@
 // Commun à toutes les pages client : menu mobile et newsletter.
 import "./cart.js";
+import "./nav.js";
 import { api } from "./utils.js";
 
 const toggle = document.querySelector(".menu-toggle");

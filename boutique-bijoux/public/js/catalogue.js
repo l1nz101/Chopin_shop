@@ -5,6 +5,7 @@ import "./cart.js";
 import { CONFIG } from "./config.js";
 import { api, html, render, toMinorUnits, fromMinorUnits, debounce } from "./utils.js";
 import { productCard } from "./cards.js";
+import { highlightNav } from "./nav.js";
 
 const $ = (sel) => document.querySelector(sel);
 const grid = $("#product-grid");
@@ -42,6 +43,7 @@ function renderChips() {
   render($("#filter-material"), [chip("material", "", "All"), meta.materials.map((m) => chip("material", m, m))]);
   const label = meta.categories.find((c) => c.slug === state.category)?.label || "Shop all";
   $("#shop-title").textContent = label;
+  highlightNav(state.category);
   document.title = `${label} — ${CONFIG.SHOP_NAME}`;
 }
 function chip(key, value, label) {
@@ -141,8 +143,9 @@ function renderProducts({ items, total, page, pages }) {
 
   if (items.length === 0) {
     render(grid, html`<div class="empty-state" style="grid-column: 1 / -1">
-      <h2>Nothing found</h2>
-      <p>Try a wider search or remove a filter.</p>
+      ${state.q || state.min || state.max || state.material
+        ? html`<h2>Nothing found</h2><p>Try a wider search or remove a filter.</p>`
+        : html`<h2>Coming soon</h2><p>New pieces are on their way.</p>`}
     </div>`);
     render(pagination, "");
     return;
